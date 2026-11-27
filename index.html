@@ -177,7 +177,7 @@ function render(noAnim){
   const avail=L.botY-L.top-8;
   G.cols.forEach((col,c)=>{
     const downs=col.filter(k=>!k.up).length, ups=col.length-downs;
-    let od=Math.min(L.ch*.12,8), ou=L.ch*.3;
+    let od=Math.min(L.ch*.12,8), ou=L.ch*.38;
     if(ups>1){const need=downs*od+(ups-1)*ou+L.ch;if(need>avail)ou=Math.max(L.ch*.12,(avail-L.ch-downs*od)/(ups-1));}
     let y=L.top;
     col.forEach((k,i)=>{place(k,colX(c),y,10+i,noAnim);pos[k.id]={c,i};y+=k.up?ou:od;});
