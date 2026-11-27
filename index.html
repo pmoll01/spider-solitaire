@@ -24,6 +24,9 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-
 .card .tl{position:absolute;left:calc(var(--cw)*.07);top:calc(var(--cw)*.02);font-weight:800;font-size:calc(var(--cw)*.36);line-height:1;letter-spacing:-.04em;display:flex;align-items:baseline}
 .card .tl i{font-style:normal;font-size:calc(var(--cw)*.3);margin-left:1px}
 .card .mid{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:calc(var(--cw)*.62);line-height:1}
+.card.dim{filter:brightness(.72) saturate(.45)}
+.card .fig{position:absolute;left:7%;right:7%;bottom:4%;height:64%}
+.card .fig svg{width:100%;height:100%;display:block}
 .card.down{background:repeating-linear-gradient(45deg,#2b4fa8 0 4px,#24448f 4px 8px);border:2px solid #fff}
 .card.down *{display:none}
 .card.drag{transition:none;box-shadow:0 8px 18px rgba(0,0,0,.5)}
@@ -107,7 +110,6 @@ function checkRun(c){
 }
 function deal(){
   if(!G.stock.length)return toast("Keine Karten mehr im Stapel");
-  if(G.cols.some(c=>!c.length))return toast("Erst alle leeren Spalten belegen");
   snap();
   for(let c=0;c<10;c++){const k=G.stock.pop();k.up=true;G.cols[c].push(k);}
   for(let c=0;c<10;c++)checkRun(c);
@@ -156,18 +158,42 @@ function layout(){
   const n=document.createElement("div");n.id="stockN";
   Object.assign(n.style,{left:(W-cw-4)+"px",top:(L.botY+ch+1)+"px",width:cw+"px"});board.appendChild(n);
 }
+
+function face(r,s){
+  const red=s==="h"||s==="d", robe=red?"#c8102e":"#1f3a7a", trim="#e8b923", skin="#f5d0aa", sym=SUITS[s];
+  let hair="",head="",extra="";
+  if(r===13){ // König
+    head=`<polygon points="17,25 17,11 23.5,17 30,8 36.5,17 43,11 43,25" fill="${trim}" stroke="#a87b00" stroke-width="1"/><circle cx="30" cy="11" r="1.8" fill="${robe}"/>`;
+    extra=`<path d="M19 34 Q30 54 41 34 Q39 46 30 47 Q21 46 19 34Z" fill="#8a5a2b"/><path d="M25 39 Q30 37 35 39" stroke="#6b4320" stroke-width="2" fill="none"/>`;
+  }else if(r===12){ // Dame
+    hair=`<path d="M17 36 Q15 18 30 18 Q45 18 43 36 L44 48 L16 48Z" fill="#9b5a24"/>`;
+    head=`<path d="M20 24 L22 14 L26 19 L30 12 L34 19 L38 14 L40 24Z" fill="${trim}" stroke="#a87b00" stroke-width="1"/><circle cx="22" cy="14" r="1.5" fill="#fff"/><circle cx="30" cy="12" r="1.5" fill="#fff"/><circle cx="38" cy="14" r="1.5" fill="#fff"/>`;
+    extra=`<path d="M27 38.5 Q30 40.5 33 38.5" stroke="#c0304a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  }else{ // Bube
+    hair=`<path d="M19 31 Q19 21 30 21 Q41 21 41 31 L41 36 L19 36Z" fill="#3b2a1a"/>`;
+    head=`<path d="M17 25 Q30 11 43 25 Z" fill="${robe}" stroke="${trim}" stroke-width="1.5"/><path d="M40 21 Q50 9 47 4 Q44 14 37 19Z" fill="${trim}"/>`;
+    extra=`<path d="M26.5 38.5 Q30 40.5 33.5 38.5" stroke="#7a3b2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<svg viewBox="0 0 60 70" preserveAspectRatio="xMidYMax meet">
+  <path d="M8 70 Q10 50 30 47 Q50 50 52 70Z" fill="${robe}"/>
+  <path d="M30 47 L24 70 M30 47 L36 70" stroke="${trim}" stroke-width="2"/>
+  <text x="30" y="66" font-size="12" text-anchor="middle" fill="#fff">${sym}</text>
+  ${hair}<circle cx="30" cy="33" r="11" fill="${skin}"/>
+  <circle cx="26" cy="31" r="1.4" fill="#222"/><circle cx="34" cy="31" r="1.4" fill="#222"/>
+  ${extra}${head}</svg>`;
+}
 const colX=c=>3+c*L.colW+1.5;
 function el(card){
   let e=els[card.id];
   if(!e){e=document.createElement("div");e.dataset.id=card.id;
-    e.innerHTML=`<span class="tl">${RANK[card.r]}<i>${SUITS[card.s]}</i></span><span class="mid">${SUITS[card.s]}</span>`;
+    e.innerHTML=`<span class="tl">${RANK[card.r]}<i>${SUITS[card.s]}</i></span>${card.r>10?`<span class="fig">${face(card.r,card.s)}</span>`:`<span class="mid">${SUITS[card.s]}</span>`}`;
     if(card.s==="h"||card.s==="d")e.classList.add("red");
     e.classList.add("card");e.style.width=L.cw+"px";e.style.height=L.ch+"px";
     const sx=L.W-L.cw-4;e.style.left=sx+"px";e.style.top=L.botY+"px";
     board.appendChild(e);els[card.id]=e;}
   return e;
 }
-function place(card,x,y,z,noAnim){const e=el(card);e.classList.toggle("down",!card.up);
+function place(card,x,y,z,noAnim){const e=el(card);e.classList.remove("dim");e.classList.toggle("down",!card.up);
   if(noAnim)e.style.transition="none";
   e.style.width=L.cw+"px";e.style.height=L.ch+"px";e.style.left=x+"px";e.style.top=y+"px";e.style.zIndex=z;
   if(noAnim){e.offsetWidth;e.style.transition="";}}
@@ -180,7 +206,7 @@ function render(noAnim){
     let od=Math.min(L.ch*.12,8), ou=L.ch*.38;
     if(ups>1){const need=downs*od+(ups-1)*ou+L.ch;if(need>avail)ou=Math.max(L.ch*.12,(avail-L.ch-downs*od)/(ups-1));}
     let y=L.top;
-    col.forEach((k,i)=>{place(k,colX(c),y,10+i,noAnim);pos[k.id]={c,i};y+=k.up?ou:od;});
+    col.forEach((k,i)=>{place(k,colX(c),y,10+i,noAnim);els[k.id].classList.toggle("dim",k.up&&!movableFrom(c,i));pos[k.id]={c,i};y+=k.up?ou:od;});
   });
   G.stock.forEach((k,i)=>{const g=Math.floor(i/10);place(k,L.W-L.cw-4-g*8,L.botY,5+i,noAnim);pos[k.id]={stock:1};});
   G.done.forEach((run,f)=>run.forEach((k,j)=>{place(k,4+f*Math.min(L.cw*.55,28),L.botY,100+f*20+(13-j),noAnim);pos[k.id]={done:1};}));
