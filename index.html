@@ -184,7 +184,7 @@ function render(noAnim){
   });
   G.stock.forEach((k,i)=>{const g=Math.floor(i/10);place(k,L.W-L.cw-4-g*8,L.botY,5+i,noAnim);pos[k.id]={stock:1};});
   G.done.forEach((run,f)=>run.forEach((k,j)=>{place(k,4+f*Math.min(L.cw*.55,28),L.botY,100+f*20+(13-j),noAnim);pos[k.id]={done:1};}));
-  document.getElementById("stockN").textContent=G.stock.length?`${G.stock.length/10}× geben`:"";
+  document.getElementById("stockN").textContent=G.stock.length?`${G.stock.length/10}×`:"";
   document.getElementById("sc").textContent=G.score;document.getElementById("mv").textContent=G.moves;
   document.getElementById("bUndo").disabled=!hist.length;
 }
